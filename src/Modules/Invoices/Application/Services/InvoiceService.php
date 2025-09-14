@@ -30,7 +30,7 @@ final class InvoiceService
     public function createInvoice(string $customerName, string $customerEmail, array $lines = []): Invoice
     {
         $invoice = new Invoice(
-            new InvoiceId(),
+            InvoiceId::generate(),
             $customerName,
             $customerEmail,
         );

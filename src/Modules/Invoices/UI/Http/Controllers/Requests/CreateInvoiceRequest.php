@@ -19,7 +19,7 @@ final class CreateInvoiceRequest extends FormRequest
         return [
             'customer_name' => ['required', 'string', 'max:255'],
             'customer_email' => ['required', 'email', 'max:255'],
-            'lines' => ['sometimes', 'array'],
+            'lines' => ['nullable', 'array'],
             'lines.*.name' => ['required_with:lines', 'string', 'max:255'],
             'lines.*.quantity' => ['required_with:lines', 'integer', 'min:1'],
             'lines.*.price' => ['required_with:lines', 'integer', 'min:1'],

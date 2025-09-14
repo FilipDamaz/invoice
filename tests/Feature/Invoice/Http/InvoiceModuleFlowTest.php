@@ -9,6 +9,7 @@ use Tests\TestCase;
 use Modules\Notifications\Application\Facades\NotificationFacade;
 use Modules\Notifications\Infrastructure\Drivers\DriverInterface;
 use Mockery;
+use Modules\Invoices\Domain\ValueObjects\InvoiceId;
 
 final class InvoiceModuleFlowTest extends TestCase
 {
@@ -91,45 +92,43 @@ final class InvoiceModuleFlowTest extends TestCase
         $driverMock->shouldReceive('send')
             ->once()
             ->withArgs(function ($toEmail, $subject, $message, $reference) {
-                return str_contains($subject, 'Invoice') && str_contains($message, 'Your invoice total');
+                return str_contains($subject, 'Invoice')
+                    && str_contains($message, 'Your invoice total');
             });
 
         $facade = new NotificationFacade($driverMock);
         $this->app->singleton(NotificationFacade::class, fn() => $facade);
 
-
         $lines = [
             ['name' => 'Usługa X', 'quantity' => 3, 'price' => 100],
         ];
 
-        $create = $this->postJson('/api/invoices', [
+        $invoiceId = $this->createInvoice([
             'customer_name' => 'Piotr',
             'customer_email' => 'piotr@example.com',
             'lines' => $lines,
         ]);
-        $create->assertStatus(201);
-        $invoiceId = $create->json('invoice_id');
-        $this->assertNotEmpty($invoiceId);
 
-        $send = $this->postJson("/api/invoices/{$invoiceId}/send");
+        $send = $this->postJson("/api/invoices/{$invoiceId->toString()}/send");
         $send->assertStatus(200);
 
         $this->assertDatabaseHas('invoices', [
-            'id' => $invoiceId,
+            'id' => $invoiceId->toString(),
             'status' => 'sending',
         ]);
 
         $web = $this->postJson('/api/webhooks/resource-delivered', [
             'resource_type' => 'invoice',
-            'resource_id' => $invoiceId,
+            'resource_id' => $invoiceId->toString(),
         ]);
         $web->assertStatus(200);
 
         $this->assertDatabaseHas('invoices', [
-            'id' => $invoiceId,
+            'id' => $invoiceId->toString(),
             'status' => 'sent-to-client',
         ]);
     }
+
 
     public function test_cannot_send_invoice_if_not_draft(): void
     {
@@ -165,7 +164,7 @@ final class InvoiceModuleFlowTest extends TestCase
 
         $web = $this->postJson('/api/webhooks/resource-delivered', [
             'resource_type' => 'invoice',
-            'resource_id' => $invoiceId,
+            'resource_id' => $invoiceId->toString(),
         ]);
 
         $web->assertStatus(409);
@@ -199,25 +198,26 @@ final class InvoiceModuleFlowTest extends TestCase
     /**
      * Helper do tworzenia faktur w testach
      */
-    private function createInvoice(array $data): string
+    private function createInvoice(array $data): InvoiceId
     {
         $payload = [
             'customer_name' => $data['customer_name'],
             'customer_email' => $data['customer_email'],
             'lines' => $data['lines'] ?? [],
-            'status' => $data['status'] ?? 'draft',
         ];
 
         $response = $this->postJson('/api/invoices', $payload);
         $response->assertStatus(201);
 
+        $invoiceId = InvoiceId::fromString($response->json('invoice_id'));
+
         if (isset($data['status']) && $data['status'] !== 'draft') {
             \DB::table('invoices')
-                ->where('id', $response->json('invoice_id'))
+                ->where('id', $invoiceId->toString())
                 ->update(['status' => $data['status']]);
         }
 
-        return $response->json('invoice_id');
+        return $invoiceId;
     }
 
 }

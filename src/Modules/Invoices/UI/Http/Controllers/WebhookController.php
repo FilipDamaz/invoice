@@ -7,6 +7,7 @@ namespace Modules\Invoices\UI\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Modules\Invoices\Application\Services\InvoiceService;
+use Modules\Invoices\Domain\ValueObjects\InvoiceId;
 
 final class WebhookController
 {
@@ -26,7 +27,8 @@ final class WebhookController
         }
 
         try {
-            $this->service->markAsSentToClient($payload['resource_id']);
+            $invoiceId = InvoiceId::fromString((string) $payload['resource_id']);
+            $this->service->markAsSentToClient($invoiceId);
         } catch (\Throwable $e) {
             return response()->json(['ok' => false, 'message' => $e->getMessage()], 409);
         }

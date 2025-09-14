@@ -14,6 +14,7 @@ use Modules\Invoices\Domain\Repositories\InvoiceRepositoryInterface;
 use Modules\Invoices\Application\Services\InvoiceService;
 use Modules\Invoices\Domain\Exceptions\CannotSendInvoiceException;
 
+
 final class InvoiceController
 {
     public function __construct(
@@ -66,7 +67,7 @@ final class InvoiceController
     public function send(string $invoiceId): JsonResponse
     {
         try {
-            $this->service->sendInvoice($invoiceId);
+            $this->service->sendInvoice(InvoiceId::fromString($invoiceId));
         } catch (CannotSendInvoiceException $e) {
             return response()->json([
                 'ok' => false,

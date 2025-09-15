@@ -14,6 +14,9 @@ final class CreateInvoiceRequest extends FormRequest
         return true;
     }
 
+    /**
+     * @return array<string, list<string|\Illuminate\Contracts\Validation\Rule>>
+     */
     public function rules(): array
     {
         return [
@@ -26,6 +29,9 @@ final class CreateInvoiceRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function validatedPayload(): array
     {
         return $this->validated();

@@ -43,6 +43,14 @@ final class InvoiceProductLine
         return $this->quantity > 0 && $this->price > 0;
     }
 
+    /**
+     * @return array{
+     *     name: string,
+     *     quantity: int,
+     *     price: int,
+     *     total_price: int
+     * }
+     */
     public function toArray(): array
     {
         return [
@@ -53,6 +61,9 @@ final class InvoiceProductLine
         ];
     }
 
+    /**
+     * @param array{name?: string, quantity?: int, price?: int} $data
+     */
     public static function fromArray(array $data): self
     {
         $productName = (string)($data['name'] ?? '');

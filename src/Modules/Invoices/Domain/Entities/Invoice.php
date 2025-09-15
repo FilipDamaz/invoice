@@ -120,6 +120,16 @@ final class Invoice
         return $this->status;
     }
 
+    /**
+     * @return array{
+     *     invoice_id: string,
+     *     status: string,
+     *     customer_name: string,
+     *     customer_email: string,
+     *     product_lines: array<int, array{name: string, quantity: int, price: int, total_price: int}>,
+     *     total_price: int
+     * }
+     */
     public function toPrimitives(): array
     {
         return [

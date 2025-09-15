@@ -11,19 +11,23 @@ final class InvoiceLineEloquentModel extends Model
 {
     protected $table = 'invoice_product_lines';
     protected $keyType = 'string';
-    public $incrementing = false; // UUID, więc nie auto-increment
+    public $incrementing = false;
 
     protected $fillable = [
-        'id',          // <- dodaj id do fillable
+        'id',
         'invoice_id',
-        'name', // wcześniej było 'name', zmień na 'name', żeby pasowało do bazy
+        'name',
         'quantity',
-        'price',   // wcześniej 'price', popraw
+        'price',
     ];
 
+    /**
+     * @return BelongsTo<InvoiceEloquentModel, self>
+     */
     public function invoice(): BelongsTo
     {
-        return $this->belongsTo(InvoiceEloquentModel::class, 'invoice_id', 'id'); // id w invoices
+        /** @var BelongsTo<InvoiceEloquentModel, self> */
+        return $this->belongsTo(InvoiceEloquentModel::class, 'invoice_id', 'id');
     }
 
     protected static function boot(): void

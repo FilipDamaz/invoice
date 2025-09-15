@@ -23,8 +23,12 @@ final class InvoiceEloquentModel extends Model
         'status',
     ];
 
+    /**
+     * @return HasMany<InvoiceLineEloquentModel, self>
+     */
     public function lines(): HasMany
     {
+        /** @var HasMany<InvoiceLineEloquentModel, self> */
         return $this->hasMany(InvoiceLineEloquentModel::class, 'invoice_id', 'id');
     }
 }

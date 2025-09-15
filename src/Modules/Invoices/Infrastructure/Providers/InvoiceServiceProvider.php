@@ -7,10 +7,8 @@ namespace Modules\Invoices\Infrastructure\Providers;
 use Illuminate\Support\ServiceProvider;
 use Modules\Invoices\Domain\Repositories\InvoiceRepositoryInterface;
 use Modules\Invoices\Infrastructure\Persistence\Eloquent\InvoiceRepository;
-use Modules\Invoices\UI\Http\Controllers\InvoiceController;
-use Modules\Invoices\UI\Http\Controllers\WebhookController;
-use Modules\Invoices\Application\Handlers\CreateInvoiceHandler;
-use Modules\Invoices\Application\Handlers\SendInvoiceHandler;
+use Modules\Invoices\Application\Commands\Handlers\CreateInvoiceHandler;
+use Modules\Invoices\Application\Commands\Handlers\SendInvoiceHandler;
 
 /**
  * Binds repository and registers routes.
